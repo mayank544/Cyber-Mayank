@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cyber Guardian — Digital Protector</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial;line-height:1.4;color:#cfe9ff;background:#021018;overflow-x:hidden}
+
+    /* Color palette */
+    :root{--bg:#021018;--card:#071826;--muted:#86a3b3;--accent:#48f0f3;--accent-2:#7c5cff;--glass:rgba(255,255,255,0.04);--success:#22c55e;--danger:#ef4444}
+
+    /* Canvas full-screen for matrix/animation */
+    #matrix-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+    /* Container */
+    .wrap{max-width:1100px;margin:36px auto;padding:28px;position:relative;z-index:2}
+
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#031226;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .logo-img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand h1{font-size:1.1rem;color:#dff7ff}
+    nav{display:flex;gap:10px}
+    nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600}
+    nav a:hover{color:var(--accent);background:var(--glass)}
+    .cta{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#022;padding:8px 12px;border-radius:10px;font-weight:700}
+
+    /* Hero */
+    .hero{display:grid;grid-template-columns:1fr 380px;gap:28px;align-items:start;margin-top:28px}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:14px;padding:22px;box-shadow:0 10px 40px rgba(2,6,23,0.7);border:1px solid rgba(255,255,255,0.03)}
+
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(72,240,243,0.08);color:var(--accent);font-weight:700;margin-bottom:12px}
+    h2{font-size:2rem;color:#e9fcff;line-height:1.02}
+    p.lead{color:var(--muted);margin-top:12px}
+
+    .terminal{background:#021822;border-radius:10px;padding:14px;margin-top:18px;color:#bfeffd;font-family:'Fira Code',monospace;font-size:0.95rem;min-height:120px}
+    .term-line{opacity:0.95}
+    .term-caret{display:inline-block;width:10px;animation:blink 1s step-end infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    /* Side card */
+    .side-hero{display:flex;flex-direction:column;gap:14px}
+    .shield{display:flex;align-items:center;gap:12px}
+    .shield .icon{width:64px;height:64px;border-radius:12px;background:linear-gradient(180deg, rgba(124,92,255,0.14), rgba(72,240,243,0.06));display:flex;align-items:center;justify-content:center;font-weight:800}
+    .small{color:var(--muted);font-size:0.95rem}
+
+    /* Sections */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;padding:16px;border:1px solid rgba(255,255,255,0.03)}
+    .card h3{color:#e6fbff;margin-bottom:8px}
+    .muted{color:var(--muted);font-size:0.95rem}
+
+    /* Case studies list */
+    .list{display:flex;flex-direction:column;gap:10px}
+    .list-item{display:flex;gap:12px;align-items:flex-start}
+    .badge{min-width:36px;height:36px;border-radius:8px;background:rgba(124,92,255,0.12);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent-2)}
+
+    /* Resources and contact */
+    .two-col{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    form label{display:block;font-weight:700;margin-bottom:6px;color:#e6fbff}
+    input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:#dff7ff}
+    textarea{min-height:120px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#012;font-weight:800;border:none;cursor:pointer}
+
+    footer{margin-top:38px;color:var(--muted);font-size:0.95rem;padding-bottom:60px}
+
+    /* Modal / Protector overlay */
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.7),rgba(0,0,0,0.6));display:flex;align-items:center;justify-content:center;z-index:40;backdrop-filter:blur(4px);}
+    .overlay.hidden{display:none}
+    .protect-box{width:560px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.05);text-align:center;position:relative;overflow:hidden}
+
+    .count{font-size:2.4rem;font-weight:800;color:var(--accent);margin:12px 0}
+    .progress{height:10px;width:100%;background:rgba(255,255,255,0.04);border-radius:999px;overflow:hidden}
+    .progress > div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+
+    /* SVG shield animation area */
+    .shield-wrap{display:flex;align-items:center;justify-content:center;margin-top:14px}
+    .shield-svg{width:180px;height:180px;transform-origin:center;transition:transform .6s ease}
+    .shield-svg.reveal{transform:scale(1)}
+    .shield-svg.hidden{transform:scale(0.6);opacity:0}
+
+    /* checkmark animation */
+    .check{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 0.7s ease forwards 0.25s}
+    @keyframes draw{to{stroke-dashoffset:0}}
+
+    /* confetti particles */
+    #confetti {position:absolute;inset:0;pointer-events:none;z-index:60}
+
+    .final-shield{display:none;flex-direction:column;align-items:center;gap:12px}
+    .final-shield.show{display:flex}
+    .tick{width:64px;height:64px;border-radius:50%;background:var(--success);display:flex;align-items:center;justify-content:center;font-weight:800;color:#052;box-shadow:0 8px 30px rgba(34,197,94,0.15);transform:scale(0);transition:transform .4s cubic-bezier(.2,.9,.2,1)}
+    .tick.pop{transform:scale(1)}
+
+    .report{background:rgba(0,0,0,0.25);padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);color:#dff7ff;margin-top:8px;text-align:left}
+
+    /* failure state */
+    .fail{color:var(--danger);font-weight:800;font-size:1.2rem}
+    .fail-box{display:none;flex-direction:column;align-items:center;gap:10px}
+    .fail-box.show{display:flex}
+    .fail-icon{width:64px;height:64px;border-radius:50%;background:var(--danger);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+
+    /* small flourish */
+    .pulse-ring{position:absolute;inset:auto;left:50%;top:40%;transform:translateX(-50%);width:280px;height:280px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .4s}
+    .pulse-ring.show{opacity:1;box-shadow:0 0 60px 18px rgba(34,197,94,0.07)}
+
+    /* Responsive */
+    @media (max-width:640px){.protect-box{width:94%}.shield-svg{width:140px;height:140px}}
+  </style>
+</head>
+<body>
+  <!-- Matrix canvas animation in background -->
+  <canvas id="matrix-canvas"></canvas>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">
+            <img src="assets.jpg" alt="Cyber Guardian logo" class="logo-img">
+        </div>
+        <div>
+          <h1>Cyber Mayank</h1>
+          <div style="font-size:0.85rem;color:var(--muted)">Hacking for protection — systems safe, people safe.</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="#case">Case Studies</a>
+        <a href="#resources">Resources</a>
+        <a href="#contact" class="cta">Join / Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="home">
+      <div class="hero-card">
+        <span class="tag">Digital Protector</span>
+        <h2>मैं hack करता हूँ — systems ko protect karne ke liye.</h2>
+        <p class="lead">Ethical hacking, awareness workshops, aur emergency response — main vulnerabilities dhoondta aur patch karta hoon. mera mission: privacy aur waqayi security.</p>
+
+        <div class="terminal" aria-live="polite">
+          <div id="term-lines" class="term-line"></div>
+          <div style="margin-top:8px;color:var(--muted);font-size:0.85rem">Tip: Never share sensitive exploit details publicly. Focus on fixes & awareness.</div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="btn" onclick="scrollToSection('#case')">View Case Studies</button>
+          <button class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--accent)" onclick="scrollToSection('#resources')">Resources</button>
+        </div>
+
+        <div style="margin-top:18px;color:var(--muted);font-size:0.92rem">
+          <strong>Upcoming:</strong> Live workshop on "Basic Network Hardening" — <span style="color:var(--accent)">Oct 12, 2025</span>
+        </div>
+      </div>
+
+      <aside class="side-hero">
+        <div class="card shield">
+          <div class="icon">🛡️</div>
+          <div>
+            <div style="font-weight:800;color:#e6fbff">Protector Mode</div>
+            <div class="small">Scanning, defense, and education — controlled, ethical, and legal.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Quick Services</h3>
+          <div class="muted">Network audits · Vulnerability scans · Phishing drills · Incident response</div>
+        </div>
+
+        <div class="card">
+          <h3>Contact</h3>
+          <div class="muted">Email: <a href="mailto: mayank75033@gmail.com" style="color:var(--accent)">mayank75033@gmail.com</a></div>
+          <div class="muted">Discord: <span style="color:var(--accent)">shadowstrokesx</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid" id="case">
+      <div class="card">
+        <h3>Case Study: Ransomware Containment</h3>
+        <p class="muted">Simulated incident where an infected workstation was isolated, backups verified & lateral movement blocked. Result: Data preserved, attack mitigated.</p>
+      </div>
+      <div class="card">
+        <h3>Case Study: Phishing Campaign Drill</h3>
+        <p class="muted">Organized phishing simulation for a small org; 12% clicked the test link — delivered awareness training and MFA rollout reduced risk to &lt;2%.</p>
+      </div>
+      <div class="card">
+        <h3>Case Study: IoT Hardening</h3>
+        <p class="muted">Secured smart devices by network segmentation, updated firmware, and removing default credentials — closed 9 critical gaps.</p>
+      </div>
+    </section>
+
+    <section class="two-col" id="resources">
+      <div>
+        <div class="card">
+          <h3>Resources & Guides</h3>
+          <div class="list" style="margin-top:10px">
+            <div class="list-item">
+              <div class="badge">1</div>
+              <div>
+                <strong>Strong Passwords</strong>
+                <div class="muted">Use passphrases, a password manager, and unique passwords for critical accounts.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="badge">2</div>
+              <div>
+                <strong>MFA & 2FA</strong>
+                <div class="muted">Always enable multi-factor authentication where available.</div>
+              </div>
+            </div>
+
+            <div class="list-item">
+              <div class="badge">3</div>
+              <div>
+                <strong>Phishing Awareness</strong>
+                <div class="muted">Check sender details, hover links, and verify attachments before opening.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h3>Tools (Ethical Use)</h3>
+          <div class="muted">nmap, jq, wireshark, chkrootkit — use in controlled lab environments and always have authorization.</div>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h3>Join / Contact</h3>
+        <form id="contact-form" onsubmit="startProtection(event)">
+          <label for="uname">Username</label>
+          <input id="uname" name="uname" required placeholder="e.g. mayank123">
+
+          <label for="phone" style="margin-top:10px">Phone number</label>
+          <input id="phone" name="phone" type="tel" required placeholder="10-digit number">
+
+          <label for="account" style="margin-top:10px">Account</label>
+          <select id="account" name="account" required onchange="onAccountChange()">
+            <option value="">-- Select account --</option>
+            <option value="gmail">Gmail</option>
+            <option value="facebook">Facebook</option>
+            <option value="instagram">Instagram</option>
+            <option value="bank">Bank</option>
+            <option value="app">Application</option>
+            <option value="other">Other</option>
+          </select>
+
+          <input id="account-other" name="account_other" placeholder="If Other, type app name" style="margin-top:8px;display:none">
+
+          <label for="code" style="margin-top:10px">Protection Code</label>
+          <input id="code" name="code" placeholder="Enter code to enable protection" required>
+          <div style="margin-top:8px;color:var(--muted);font-size:0.9rem">Hint: Ask your protector for the secret code.</div>
+
+          <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+            <button class="btn" type="submit">Start Protector</button>
+            <div id="form-status" style="color:var(--muted)"></div>
+          </div>
+        </form>
+      </aside>
+    </section>
+
+    <footer>
+      <div>© <strong>Cyber Mayank</strong> — Ethical hacking for protection. Built with ❤️ and responsible intent.</div>
+    </footer>
+  </div>
+
+  <!-- Overlay modal that simulates protection process (enhanced) -->
+  <div id="overlay" class="overlay hidden" aria-hidden="true">
+    <div class="protect-box" role="dialog" aria-modal="true">
+      <canvas id="confetti"></canvas>
+      <div class="pulse-ring" id="pulse-ring"></div>
+
+      <div id="protect-status">
+        <div style="font-weight:800;color:#e6fbff">Initializing Protector...</div>
+        <div id="protect-sub" style="color:var(--muted);margin-top:6px">Validating identity & environment</div>
+
+        <!-- Circular progress + countdown -->
+        <div style="display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;flex-direction:column">
+          <div class="count" id="count">60</div>
+          <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+        </div>
+
+        <!-- animated shield preview hidden until completion -->
+        <div class="shield-wrap" aria-hidden="true">
+          <svg id="shield-svg" class="shield-svg hidden" viewBox="0 0 120 120">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1">
+                <stop offset="0%" stop-color="#48f0f3"/>
+                <stop offset="100%" stop-color="#7c5cff"/>
+              </linearGradient>
+            </defs>
+            <g fill="none" stroke="url(#g1)" stroke-width="4">
+              <path d="M60 12 L24 26 v20 c0 24 18 44 36 44 s36-20 36-44 V26z" stroke-linejoin="round" stroke-linecap="round" fill-opacity="0.06" fill="#0ff" />
+              <path id="check" class="check" d="M40 62 l10 10 l28 -28" stroke="#052" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </g>
+          </svg>
+        </div>
+
+        <div style="margin-top:10px;color:var(--muted);font-size:0.95rem">Please wait — protector is analyzing and hardening systems.</div>
+      </div>
+
+      <div class="final-shield" id="final-shield">
+        <div class="tick" id="tick">✓</div>
+        <div style="font-weight:900;color:var(--success);font-size:1.2rem">Protected</div>
+        <div style="color:var(--muted)" id="protected-text">Your information is now protected.</div>
+
+        <div class="report" id="report-box">
+          <strong>Sanitized Report</strong>
+          <div id="report-content" style="margin-top:6px;color:#dff7ff;font-size:0.95rem">—</div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;gap:10px">
+          <button class="btn" id="copy-report">Copy Report</button>
+          <button class="btn" onclick="closeOverlay()">Close</button>
+        </div>
+      </div>
+
+      <!-- failure UI when code wrong -->
+      <div class="fail-box" id="fail-box">
+        <div class="fail-icon">✕</div>
+        <div class="fail">Code incorrect — Protection failed</div>
+        <div style="color:var(--muted);margin-top:6px">Check the code and try again.</div>
+        <div style="margin-top:12px"><button class="btn" onclick="closeOverlay()">Close</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Smooth scroll helper
+    function scrollToSection(sel){document.querySelector(sel).scrollIntoView({behavior:'smooth',block:'start'})}
+
+    // Terminal typing effect lines
+    const termLines = [
+      '> scanning perimeter... done',
+      '> enumerating services... 12 found',
+      '> vulnerabilities: 3 high, 5 medium',
+      '> creating mitigation plan...',
+      '> notifying stakeholders (sanitized report)',
+      '> deploying patches & hardening...'
+    ];
+    const termEl = document.getElementById('term-lines');
+    let tIdx=0, cIdx=0;
+    function typeTerm(){
+      if(tIdx>=termLines.length){tIdx=0}
+      const line = termLines[tIdx];
+      termEl.textContent='';
+      cIdx=0;
+      const interval = setInterval(()=>{
+        termEl.textContent = line.slice(0,cIdx) + (cIdx%2? '▌':'');
+        cIdx++;
+        if(cIdx>line.length){clearInterval(interval);tIdx++;setTimeout(typeTerm,900)}
+      },32);
+    }
+    typeTerm();
+
+    // show/hide other account input
+    function onAccountChange(){
+      const sel = document.getElementById('account').value;
+      const other = document.getElementById('account-other');
+      if(sel==='other') other.style.display = 'block'; else other.style.display = 'none';
+    }
+
+    // Protection flow: collects username+phone+account+code, shows overlay with 60s timer, then shows final shield or failure if wrong code
+    function startProtection(e){
+      e.preventDefault();
+      const uname = document.getElementById('uname').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const account = document.getElementById('account').value;
+      const accountOther = document.getElementById('account-other').value.trim();
+      const code = document.getElementById('code').value.trim();
+      const status = document.getElementById('form-status');
+
+      // Basic front-end validation
+      if(!uname || !phone || !account || !code){status.textContent='Please fill all required fields.';return}
+      if(account==='other' && !accountOther){status.textContent='Please type the application name in Other.';return}
+      if(!/^[0-9]{10}$/.test(phone)){status.textContent='Enter a valid 10-digit phone number.';return}
+
+      status.textContent = 'Protector started...';
+      openOverlay(uname, phone, account==='other'?accountOther:account, code);
+      console.log('Protector started for', {username:uname, phone:phone, account: account==='other'?accountOther:account, codeEntered:code});
+    }
+
+    // Overlay control
+    const overlay = document.getElementById('overlay');
+    const countEl = document.getElementById('count');
+    const progress = document.getElementById('progress-bar');
+    const finalShield = document.getElementById('final-shield');
+    const protectSub = document.getElementById('protect-sub');
+    const shieldSvg = document.getElementById('shield-svg');
+    const confettiCanvas = document.getElementById('confetti');
+    const pulseRing = document.getElementById('pulse-ring');
+    const failBox = document.getElementById('fail-box');
+
+    let timerId = null;
+    const SECRET = '778899';
+    let trial = {codeCorrect:false, uname:'', phone:'', account:''};
+
+    function openOverlay(uname, phone, account, code){
+      overlay.classList.remove('hidden');
+      overlay.setAttribute('aria-hidden','false');
+      finalShield.classList.remove('show');
+      failBox.classList.remove('show');
+      document.getElementById('protect-status').style.display = 'block';
+      shieldSvg.classList.add('hidden');
+      protectSub.textContent = `Verifying ${uname} • ${phone.slice(0,3)}*****${phone.slice(7)}`;
+      let seconds = 60;
+      countEl.textContent = seconds;
+      progress.style.width = '0%';
+
+      // record trial info
+      trial = {codeCorrect: code===SECRET, uname, phone, account};
+
+      // Prepare confetti canvas
+      confettiCanvas.width = overlay.clientWidth;
+      confettiCanvas.height = overlay.clientHeight;
+
+      // Prevent background scrolling / interaction
+      document.body.style.overflow = 'hidden';
+
+      // pulse ring
+      pulseRing.classList.remove('show');
+      setTimeout(()=>pulseRing.classList.add('show'),200);
+
+      timerId = setInterval(()=>{
+        seconds--;
+        countEl.textContent = seconds;
+        const pct = Math.round(((60 - seconds)/60)*100);
+        progress.style.width = pct + '%';
+
+        // small milestone reveals
+        if(pct===30) protectSub.textContent = 'Hardening network settings...';
+        if(pct===55) protectSub.textContent = 'Applying privacy rules & MFA suggestions...';
+
+        if(seconds<=0){
+          clearInterval(timerId);
+          if(trial.codeCorrect) revealShield(trial.uname, trial.phone, trial.account);
+          else revealFailure();
+        }
+      },1000);
+    }
+
+    function revealShield(uname, phone, message){
+      // hide countdown area gracefully
+      document.getElementById('protect-status').style.display = 'none';
+      // show shield svg with animation
+      shieldSvg.classList.remove('hidden');
+      shieldSvg.classList.add('reveal');
+
+      // show confetti burst
+      runConfetti();
+
+      // show final shield after tiny delay
+      setTimeout(()=>{
+        finalShield.classList.add('show');
+        document.getElementById('tick').classList.add('pop');
+        document.getElementById('protected-text').textContent = `Your ${mask(message)} account is now protected.`;
+        // sanitized report
+        const report = `User: ${mask(trial.uname)}\nAccount: ${mask(message)}\nPhone: ${trial.phone.slice(0,3)}*****${trial.phone.slice(7)}\nResult: Protection applied (simulated)\nTime: ${new Date().toLocaleString()}`;
+        document.getElementById('report-content').textContent = report;
+      },700);
+
+      // flash matrix green
+      flashMatrixGreen();
+    }
+
+    function revealFailure(){
+      document.getElementById('protect-status').style.display = 'none';
+      failBox.classList.add('show');
+      // flash red matrix briefly
+      flashMatrixRed();
+    }
+
+    function mask(name){
+      if(!name) return '—';
+      if(name.length<=2) return name[0]+'*';
+      return name.slice(0,2) + '*'.repeat(Math.max(1,name.length-3)) + name.slice(-1);
+    }
+
+    function closeOverlay(){
+      overlay.classList.add('hidden');
+      overlay.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+      // reset visuals
+      document.getElementById('protect-status').style.display = 'block';
+      finalShield.classList.remove('show');
+      failBox.classList.remove('show');
+      document.getElementById('tick').classList.remove('pop');
+      shieldSvg.classList.add('hidden');
+      pulseRing.classList.remove('show');
+      document.getElementById('form-status').textContent = 'Protection process ended.';
+    }
+
+    // Confetti: simple colored rectangles
+    function runConfetti(){
+      const ctx = confettiCanvas.getContext('2d');
+      const pieces = [];
+      const w = confettiCanvas.width; const h = confettiCanvas.height;
+      for(let i=0;i<60;i++){
+        pieces.push({x:w/2,y:100+Math.random()*40, w:6+Math.random()*8, h:8+Math.random()*8, vx:(Math.random()-0.5)*6, vy:Math.random()*6+2, rot:Math.random()*360, color: `hsl(${Math.random()*80+100} 90% 60%)`});
+      }
+      let t=0;
+      const id = setInterval(()=>{
+        ctx.clearRect(0,0,w,h);
+        for(const p of pieces){
+          p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.rot += p.vx*0.1;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+          ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+          ctx.restore();
+        }
+        t++;
+        if(t>120){clearInterval(id);ctx.clearRect(0,0,w,h)}
+      },16);
+    }
+
+    // Matrix-like background using canvas
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, cols, ypos;
+    function reset(){W = canvas.width = innerWidth; H = canvas.height = innerHeight; cols = Math.floor(W/20)+1; ypos = Array(cols).fill(0).map(()=>Math.floor(Math.random()*H));}
+    window.addEventListener('resize', reset);
+    reset();
+
+    let hueShift = 180; // cyan
+    function matrix(){
+      ctx.fillStyle = 'rgba(0, 6, 8, 0.25)';
+      ctx.fillRect(0,0,W,H);
+      ctx.fillStyle = `hsl(${hueShift} 100% 60%)`;
+      ctx.font = '14px monospace';
+      for(let i=0;i<ypos.length;i++){
+        const text = String.fromCharCode(33 + Math.random()*90);
+        const x = i*20;
+        ctx.fillText(text, x, ypos[i]);
+        if(ypos[i] > H + Math.random()*1000) ypos[i]=0; else ypos[i] += 18 + Math.random()*10;
+      }
+      requestAnimationFrame(matrix);
+    }
+    matrix();
+
+    // Flash green effect when protection completes
+    function flashMatrixGreen(){
+      const orig = hueShift;
+      let step = 0;
+      const fId = setInterval(()=>{
+        hueShift = 120; // green
+        step++;
+        if(step>30){clearInterval(fId);hueShift = orig;}
+      },40);
+    }
+
+    // Flash red on failure
+    function flashMatrixRed(){
+      const orig = hueShift;
+      let step = 0;
+      const fId = setInterval(()=>{
+        hueShift = 0; // red
+        step++;
+        if(step>30){clearInterval(fId);hueShift = orig;}
+      },40);
+    }
+
+    // copy report button
+    document.addEventListener('click', (e)=>{
+      if(e.target && e.target.id==='copy-report'){
+        const txt = document.getElementById('report-content').textContent;
+        navigator.clipboard.writeText(txt).then(()=>{
+          alert('Report copied to clipboard');
+        });
+      }
+    });
+
+    // Simple accessibility: focus outlines for keyboard users
+    document.addEventListener('keydown',(e)=>{if(e.key==='Tab')document.body.classList.add('show-focus')});
+  </script>
+</body>
+</html>
